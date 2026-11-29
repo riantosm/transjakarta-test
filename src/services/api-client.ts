@@ -24,6 +24,10 @@ export class ApiError extends Error {
 export const NETWORK_ERROR_MESSAGE =
   "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.";
 
+/** Ditampilkan saat tombol "Coba lagi" ditekan tapi perangkat masih offline. */
+export const STILL_OFFLINE_MESSAGE =
+  "Masih belum ada koneksi internet. Periksa jaringan Anda, lalu coba lagi.";
+
 function messageForStatus(status: number, retryAfterSeconds?: number): string {
   if (status === 429) {
     return retryAfterSeconds

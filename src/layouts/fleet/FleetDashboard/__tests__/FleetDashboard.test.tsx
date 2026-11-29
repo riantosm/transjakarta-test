@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { act, screen, waitFor, within } from "@testing-library/react";
+import { onlineManager } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { initialFleetState, useFleetStore } from "@/store/use-fleet-store";
@@ -16,6 +17,7 @@ import { FleetDashboard } from "@/layouts/fleet/FleetDashboard";
 
 describe("FleetDashboard", () => {
   beforeEach(() => useFleetStore.setState(initialFleetState));
+  afterEach(() => onlineManager.setOnline(true));
 
   it("menampilkan kartu kendaraan, rentang data, dan pagination", async () => {
     server.use(vehiclesHandler({ total: 34 }), routesHandler);
@@ -140,5 +142,33 @@ describe("FleetDashboard", () => {
     await user.click(toggle);
     expect(toggle).toHaveAttribute("aria-checked", "true");
     expect(useFleetStore.getState().autoRefresh).toBe(true);
+  });
+
+  it("offline setelah data tampil: banner data terakhir + Coba lagi menyambungkan lagi", async () => {
+    server.use(vehiclesHandler({ total: 3 }), routesHandler);
+    const user = userEvent.setup();
+    renderWithProviders(<FleetDashboard />);
+    await screen.findByRole("list", { name: "Daftar kendaraan" });
+
+    act(() => onlineManager.setOnline(false));
+
+    expect(await screen.findByText(/Anda sedang offline/)).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: /perbarui otomatis/ })).toHaveTextContent("Offline");
+    // Kartu terakhir tetap tampil.
+    expect(screen.getByRole("list", { name: "Daftar kendaraan" })).toBeInTheDocument();
+
+    // jsdom: navigator.onLine = true → "Coba lagi" menandai online lagi dan banner hilang.
+    await user.click(screen.getByRole("button", { name: "Coba lagi" }));
+    await waitFor(() => expect(screen.queryByText(/Anda sedang offline/)).not.toBeInTheDocument());
+    expect(onlineManager.isOnline()).toBe(true);
+  });
+
+  it("offline sebelum data pertama dimuat: pesan tanpa koneksi, bukan skeleton terus", async () => {
+    onlineManager.setOnline(false);
+    server.use(vehiclesHandler({ total: 3 }), routesHandler);
+    renderWithProviders(<FleetDashboard />);
+
+    expect(await screen.findByText("Tidak ada koneksi internet")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Coba lagi" })).toBeInTheDocument();
   });
 });

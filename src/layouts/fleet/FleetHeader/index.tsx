@@ -13,6 +13,8 @@ interface FleetHeaderProps {
   onRefresh: () => void;
   autoRefresh: boolean;
   onAutoRefreshChange: (enabled: boolean) => void;
+  /** Perangkat offline: pembaruan dijeda sampai koneksi kembali. */
+  isOffline?: boolean;
 }
 
 const REFRESH_SECONDS = VEHICLE_REFETCH_INTERVAL / 1000;
@@ -23,6 +25,7 @@ export function FleetHeader({
   onRefresh,
   autoRefresh,
   onAutoRefreshChange,
+  isOffline = false,
 }: FleetHeaderProps) {
   const now = useNow(5_000);
   const updatedText = lastUpdatedAt
@@ -75,8 +78,9 @@ export function FleetHeader({
                 )}
               />
             </span>
-            <span className={cn(!autoRefresh && "text-header-fg-2")}>
-              Live<span className="hidden sm:inline"> · {updatedText}</span>
+            <span className={cn((!autoRefresh || isOffline) && "text-header-fg-2")}>
+              {isOffline ? "Offline" : "Live"}
+              <span className="hidden sm:inline"> · {updatedText}</span>
             </span>
           </button>
           <button

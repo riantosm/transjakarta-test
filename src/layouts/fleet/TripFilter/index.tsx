@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "react";
 import { MultiSelectInfinite } from "@/components/organisms/MultiSelectInfinite";
 import { useInfiniteRoutes } from "@/hooks/use-routes";
 import { useInfiniteTrips } from "@/hooks/use-trips";
-import { getApiErrorMessage } from "@/services/api-client";
+import { getQueryErrorMessage, retryWhenOnline } from "@/hooks/use-online-status";
 import { useFleetStore, type SelectedTrip } from "@/store/use-fleet-store";
 import type { Route } from "@/types/route.types";
 import type { Trip } from "@/types/trip.types";
@@ -82,9 +82,9 @@ export function TripFilter({ className }: { className?: string }) {
       getSearchText={getSearchText}
       renderOption={renderOption}
       summary={summary}
-      isLoading={tripsQuery.isPending}
-      error={tripsQuery.isError ? getApiErrorMessage(tripsQuery.error) : null}
-      onRetry={() => void tripsQuery.refetch()}
+      isLoading={tripsQuery.isPending && !tripsQuery.isPaused}
+      error={getQueryErrorMessage(tripsQuery)}
+      onRetry={() => retryWhenOnline(tripsQuery.isPaused, () => void tripsQuery.refetch())}
       hasNextPage={tripsQuery.hasNextPage}
       isFetchingNextPage={tripsQuery.isFetchingNextPage}
       fetchNextPage={() => void tripsQuery.fetchNextPage()}

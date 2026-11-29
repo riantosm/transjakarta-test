@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { AlertTriangle, RotateCcw } from "lucide-react";
+import { AlertTriangle, RotateCcw, WifiOff } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { Button } from "@/components/atoms/Button";
 import { Spinner } from "@/components/atoms/Spinner";
@@ -8,6 +8,7 @@ import { StatusMessage } from "@/components/molecules/StatusMessage";
 import { PAGE_SIZE_OPTIONS } from "@/constants/api";
 import { VEHICLE_STATUS_LABEL, VEHICLE_STATUSES } from "@/constants/vehicle-status";
 import { STATUS_TONE_CLASS } from "@/constants/vehicle-status-tone";
+import { retryWhenOnline, useOnlineStatus } from "@/hooks/use-online-status";
 import { useVehicleFilters, useVehicleListParams } from "@/hooks/use-vehicle-list-params";
 import { useRefreshVehicles, useVehicles, useVehiclesTotal } from "@/hooks/use-vehicles";
 import { getApiErrorMessage } from "@/services/api-client";
@@ -25,6 +26,7 @@ export function FleetDashboard() {
   const vehiclesQuery = useVehicles(params);
   const totalQuery = useVehiclesTotal(filters);
   const { refresh, isFetching } = useRefreshVehicles();
+  const isOnline = useOnlineStatus();
   const { setPage, setPageSize, openVehicle, resetFilters, autoRefresh, setAutoRefresh } =
     useFleetStore(
       useShallow((state) => ({
@@ -36,6 +38,9 @@ export function FleetDashboard() {
         setAutoRefresh: state.setAutoRefresh,
       })),
     );
+
+  // Saat offline query dijeda (bukan gagal), jadi "Coba lagi" perlu cek koneksi dulu.
+  const retryConnection = () => retryWhenOnline(!isOnline, () => void refresh());
 
   const handleAutoRefreshChange = (enabled: boolean) => {
     setAutoRefresh(enabled);
@@ -63,7 +68,16 @@ export function FleetDashboard() {
   );
 
   let content;
-  if (vehiclesQuery.isPending) {
+  if (vehiclesQuery.isPending && !isOnline) {
+    content = (
+      <StatusMessage
+        tone="error"
+        title="Tidak ada koneksi internet"
+        description="Data kendaraan belum bisa dimuat. Periksa koneksi Anda; data akan dimuat otomatis saat koneksi kembali."
+        action={<Button onClick={retryConnection}>Coba lagi</Button>}
+      />
+    );
+  } else if (vehiclesQuery.isPending) {
     content = <VehicleGridSkeleton count={params.pageSize} />;
   } else if (!data) {
     content = (
@@ -121,6 +135,7 @@ export function FleetDashboard() {
         onRefresh={() => void refresh()}
         autoRefresh={autoRefresh}
         onAutoRefreshChange={handleAutoRefreshChange}
+        isOffline={!isOnline}
       />
 
       <main className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 pt-8 pb-14 sm:px-10 sm:pt-10">
@@ -161,7 +176,23 @@ export function FleetDashboard() {
           </ul>
         </div>
 
-        {vehiclesQuery.isRefetchError && data && (
+        {!isOnline && data && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-warning bg-warning-soft px-4 py-3 text-sm text-warning-text"
+          >
+            <span className="flex items-center gap-2 [&_svg]:size-4 [&_svg]:shrink-0">
+              <WifiOff aria-hidden />
+              Anda sedang offline. Data yang tampil adalah data terakhir dan akan diperbarui
+              otomatis saat koneksi kembali.
+            </span>
+            <Button size="sm" variant="outline" onClick={retryConnection}>
+              Coba lagi
+            </Button>
+          </div>
+        )}
+
+        {isOnline && vehiclesQuery.isRefetchError && data && (
           <div
             role="alert"
             className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-warning bg-warning-soft px-4 py-3 text-sm text-warning-text"

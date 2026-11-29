@@ -10,6 +10,7 @@ import { Spinner } from "@/components/atoms/Spinner";
 import { StatusMessage } from "@/components/molecules/StatusMessage";
 import { OCCUPANCY_LABEL, ROUTE_TYPE_LABEL } from "@/constants/vehicle-status";
 import { useNow } from "@/hooks/use-now";
+import { getQueryErrorMessage, retryWhenOnline } from "@/hooks/use-online-status";
 import { useVehicle } from "@/hooks/use-vehicles";
 import { ApiError, getApiErrorMessage } from "@/services/api-client";
 import { useFleetStore } from "@/store/use-fleet-store";
@@ -103,9 +104,14 @@ function CloseButton({ onClose, className }: { onClose: () => void; className?: 
 function VehicleDetailContent({ vehicleId, onClose }: { vehicleId: string; onClose: () => void }) {
   const query = useVehicle(vehicleId);
   const detail = query.data;
+  // Offline: query dijeda (bukan gagal). Kalau detail lengkap belum ada, tampilkan sebagai error
+  // jaringan supaya ada "Coba lagi"; kalau sudah ada, biarkan data terakhir tampil.
+  const isWaitingOffline = query.isPaused && (!detail || query.isPlaceholderData);
+  const errorMessage = getQueryErrorMessage({ ...query, isPaused: isWaitingOffline });
+  const retry = () => retryWhenOnline(query.isPaused, () => void query.refetch());
 
   if (!detail) {
-    if (query.isPending) return <DetailSkeleton onClose={onClose} />;
+    if (query.isPending && !query.isPaused) return <DetailSkeleton onClose={onClose} />;
     const notFound = query.error instanceof ApiError && query.error.status === 404;
     return (
       <div className="flex flex-col gap-4 p-4 sm:p-6">
@@ -120,7 +126,7 @@ function VehicleDetailContent({ vehicleId, onClose }: { vehicleId: string; onClo
           description={
             notFound
               ? "Kendaraan ini mungkin sudah tidak beroperasi. Tutup popup dan pilih kendaraan lain."
-              : getApiErrorMessage(query.error)
+              : (errorMessage ?? getApiErrorMessage(query.error))
           }
           action={
             notFound ? (
@@ -128,7 +134,7 @@ function VehicleDetailContent({ vehicleId, onClose }: { vehicleId: string; onClo
                 Tutup
               </Button>
             ) : (
-              <Button onClick={() => query.refetch()} isLoading={query.isFetching}>
+              <Button onClick={retry} isLoading={query.isFetching}>
                 Coba lagi
               </Button>
             )
@@ -143,8 +149,8 @@ function VehicleDetailContent({ vehicleId, onClose }: { vehicleId: string; onClo
       detail={detail}
       // Data dasar dari cache daftar; rute/trip/halte masih dimuat.
       isPartial={query.isPlaceholderData}
-      error={query.isError ? getApiErrorMessage(query.error) : null}
-      onRetry={() => void query.refetch()}
+      error={errorMessage}
+      onRetry={retry}
       onClose={onClose}
     />
   );

@@ -273,19 +273,21 @@ Komponen generik [`MultiSelectInfinite`](src/components/organisms/MultiSelectInf
 
 ## ❗ Loading & error
 
-| Kondisi                               | Yang ditampilkan                                                  | Aksi                           |
-| ------------------------------------- | ----------------------------------------------------------------- | ------------------------------ |
-| Memuat pertama kali                   | Skeleton kartu / dropdown / popup                                 | –                              |
-| Memuat ulang (refresh, ganti halaman) | Kartu lama redup + spinner kecil                                  | –                              |
-| Offline / gagal jaringan              | "Tidak dapat terhubung ke server. Periksa koneksi internet Anda." | **Coba lagi**                  |
-| 429 rate limit                        | "Terlalu banyak permintaan. Mencoba lagi dalam N detik…"          | Retry otomatis                 |
-| 4xx                                   | "Permintaan tidak valid. Coba ubah atau reset filter."            | **Reset filter**               |
-| 404 di popup                          | "Kendaraan tidak ditemukan. Mungkin sudah tidak beroperasi."      | **Tutup**                      |
-| 5xx                                   | "Server sedang bermasalah. Silakan coba beberapa saat lagi."      | **Coba lagi**                  |
-| Refresh latar gagal                   | Banner kuning, data terakhir tetap tampil                         | **Coba lagi**                  |
-| Hasil filter kosong                   | "Tidak ada kendaraan" (empty state, bukan error)                  | **Reset filter**               |
-| Peta gagal dimuat                     | "Peta gagal dimuat." di area peta, popup tetap jalan              | –                              |
-| Error render tak terduga              | Error boundary "Terjadi kesalahan"                                | **Coba lagi** / **Muat ulang** |
+| Kondisi                               | Yang ditampilkan                                                           | Aksi                                      |
+| ------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------- |
+| Memuat pertama kali                   | Skeleton kartu / dropdown / popup                                          | –                                         |
+| Memuat ulang (refresh, ganti halaman) | Kartu lama redup + spinner kecil                                           | –                                         |
+| Offline / gagal jaringan              | "Tidak dapat terhubung ke server. Periksa koneksi internet Anda."          | **Coba lagi**                             |
+| Offline (data sudah tampil)           | Banner "Anda sedang offline", data terakhir tetap tampil, header "Offline" | **Coba lagi** (toast kalau masih offline) |
+| Offline sebelum data pertama          | "Tidak ada koneksi internet" (bukan skeleton terus)                        | **Coba lagi**                             |
+| 429 rate limit                        | "Terlalu banyak permintaan. Mencoba lagi dalam N detik…"                   | Retry otomatis                            |
+| 4xx                                   | "Permintaan tidak valid. Coba ubah atau reset filter."                     | **Reset filter**                          |
+| 404 di popup                          | "Kendaraan tidak ditemukan. Mungkin sudah tidak beroperasi."               | **Tutup**                                 |
+| 5xx                                   | "Server sedang bermasalah. Silakan coba beberapa saat lagi."               | **Coba lagi**                             |
+| Refresh latar gagal                   | Banner kuning, data terakhir tetap tampil                                  | **Coba lagi**                             |
+| Hasil filter kosong                   | "Tidak ada kendaraan" (empty state, bukan error)                           | **Reset filter**                          |
+| Peta gagal dimuat                     | "Peta gagal dimuat." di area peta, popup tetap jalan                       | –                                         |
+| Error render tak terduga              | Error boundary "Terjadi kesalahan"                                         | **Coba lagi** / **Muat ulang**            |
 
 ---
 

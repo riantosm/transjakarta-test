@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { MultiSelectInfinite } from "@/components/organisms/MultiSelectInfinite";
 import { ROUTE_TYPE_LABEL } from "@/constants/vehicle-status";
 import { useInfiniteRoutes } from "@/hooks/use-routes";
-import { getApiErrorMessage } from "@/services/api-client";
+import { getQueryErrorMessage, retryWhenOnline } from "@/hooks/use-online-status";
 import { useFleetStore } from "@/store/use-fleet-store";
 import type { Route } from "@/types/route.types";
 import { getRouteBadgeLabel } from "@/utils/mbta-mappers";
@@ -70,9 +70,9 @@ export function RouteFilter({ className }: { className?: string }) {
       getSearchText={getSearchText}
       renderOption={renderOption}
       summary={summary}
-      isLoading={routesQuery.isPending}
-      error={routesQuery.isError ? getApiErrorMessage(routesQuery.error) : null}
-      onRetry={() => void routesQuery.refetch()}
+      isLoading={routesQuery.isPending && !routesQuery.isPaused}
+      error={getQueryErrorMessage(routesQuery)}
+      onRetry={() => retryWhenOnline(routesQuery.isPaused, () => void routesQuery.refetch())}
       hasNextPage={routesQuery.hasNextPage}
       isFetchingNextPage={routesQuery.isFetchingNextPage}
       fetchNextPage={() => void routesQuery.fetchNextPage()}
