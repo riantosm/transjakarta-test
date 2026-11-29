@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="72" viewBox="0 0 340 72" fill="none">
+  <rect width="72" height="72" rx="18" fill="#164EA1"/>
+  <g stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="20" y="15" width="32" height="30" rx="6"/>
+    <path d="M20 31h32"/>
+    <path d="M27 45v7M45 45v7"/>
+  </g>
+  <circle cx="28" cy="38.5" r="2" fill="#FFFFFF"/>
+  <circle cx="44" cy="38.5" r="2" fill="#FFFFFF"/>
+  <text x="90" y="38" font-family="Manrope, 'Segoe UI', Arial, sans-serif" font-size="30" font-weight="800" fill="#0B3558">Fleet Monitor</text>
+  <text x="91" y="60" font-family="Manrope, 'Segoe UI', Arial, sans-serif" font-size="15" font-weight="500" fill="#476788">Sistem Manajemen Armada</text>
+</svg>
