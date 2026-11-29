@@ -1,0 +1,229 @@
+@import "tailwindcss";
+@import "@fontsource-variable/manrope";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Token semantik. Komponen hanya memakai nama di bawah (bg-surface, text-text-2, …);
+ * nilai light/dark bertukar di sini sehingga tidak ada komponen yang butuh `dark:` untuk warna.
+ *
+ * Tema "navy ink on cool marble" dengan warna aksi utama biru Transjakarta (#164EA1).
+ * Teks selalu navy (bukan hitam), bayangan selalu kebiruan, tanpa gradien.
+ */
+:root {
+  --brand: #164ea1;
+
+  --bg: #f8f9fb;
+  --surface: #ffffff;
+  --surface-2: #f0f3f8;
+  --border: #d4e0ed;
+  --border-strong: #a6bbd1;
+  --text: #0b3558;
+  --text-2: #476788;
+  --text-3: #587391;
+
+  --primary: var(--brand);
+  --primary-hover: #06367c;
+  --primary-fg: #ffffff;
+  --primary-soft: #e6eef9;
+  --primary-text: #164ea1;
+  --primary-ring: #d5e3f6;
+
+  /* Header aplikasi (biru di light, tetap biru gelap di dark) */
+  --header: var(--brand);
+  --header-fg: #ffffff;
+  --header-fg-2: #d6e4f8;
+
+  /* Status kendaraan MBTA */
+  --status-transit: #164ea1;
+  --status-transit-soft: #e6eef9;
+  --status-stopped: #a84b00;
+  --status-stopped-soft: #fff1e4;
+  --status-incoming: #0b6378;
+  --status-incoming-soft: #e2f3f6;
+
+  --success: #12a150;
+  --success-soft: #ecfdf3;
+  --success-text: #0f6b37;
+  --warning: #f79009;
+  --warning-soft: #fff7e6;
+  --warning-text: #6b4100;
+  --danger: #d92d20;
+  --danger-soft: #fdecec;
+  --danger-text: #b42318;
+
+  --scrim: rgb(11 53 88 / 0.55);
+  --shadow-color: rgb(71 103 136);
+}
+
+.dark {
+  --bg: #0b1622;
+  --surface: #12202f;
+  --surface-2: #1a2b3d;
+  --border: #253a50;
+  --border-strong: #3a5470;
+  --text: #eef3f9;
+  --text-2: #b4c4d6;
+  --text-3: #8fa4bb;
+
+  --primary: #4f86d6;
+  --primary-hover: #6d9be0;
+  --primary-fg: #0b1622;
+  --primary-soft: #16304f;
+  --primary-text: #9ec0ee;
+  --primary-ring: #1f4070;
+
+  --header: #0f2a4d;
+  --header-fg: #ffffff;
+  --header-fg-2: #b4c8e6;
+
+  --status-transit: #9ec0ee;
+  --status-transit-soft: #16304f;
+  --status-stopped: #ffb877;
+  --status-stopped-soft: #3a240f;
+  --status-incoming: #7fd3e3;
+  --status-incoming-soft: #0f3038;
+
+  --success: #32d583;
+  --success-soft: #0f2e22;
+  --success-text: #6ce9a6;
+  --warning: #fdb022;
+  --warning-soft: #33240a;
+  --warning-text: #fec84b;
+  --danger: #f97066;
+  --danger-soft: #3a1715;
+  --danger-text: #fda29b;
+
+  --scrim: rgb(0 0 0 / 0.6);
+  --shadow-color: rgb(0 0 0);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-text: var(--primary-text);
+  --color-primary-ring: var(--primary-ring);
+
+  --color-header: var(--header);
+  --color-header-fg: var(--header-fg);
+  --color-header-fg-2: var(--header-fg-2);
+
+  --color-status-transit: var(--status-transit);
+  --color-status-transit-soft: var(--status-transit-soft);
+  --color-status-stopped: var(--status-stopped);
+  --color-status-stopped-soft: var(--status-stopped-soft);
+  --color-status-incoming: var(--status-incoming);
+  --color-status-incoming-soft: var(--status-incoming-soft);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-text: var(--warning-text);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-text: var(--danger-text);
+
+  --color-scrim: var(--scrim);
+
+  /* Bayangan 3 lapis kebiruan */
+  --shadow-card:
+    0 4px 5px rgb(from var(--shadow-color) r g b / 0.04),
+    0 4px 10px rgb(from var(--shadow-color) r g b / 0.03),
+    0 10px 20px rgb(from var(--shadow-color) r g b / 0.05);
+  --shadow-pop:
+    0 4px 5px rgb(from var(--shadow-color) r g b / 0.04),
+    0 8px 15px rgb(from var(--shadow-color) r g b / 0.03),
+    0 30px 50px rgb(from var(--shadow-color) r g b / 0.08);
+}
+
+@theme {
+  --font-sans: "Manrope Variable", "Manrope", system-ui, "Segoe UI", Roboto, sans-serif;
+
+  --radius-control: 8px;
+  --radius-card: 16px;
+  --radius-dialog: 24px;
+}
+
+@layer components {
+  /* Marker kendaraan di peta Leaflet (DivIcon). Arah panah dari `--bearing`. */
+  .vehicle-marker {
+    display: flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--primary) 18%, transparent);
+  }
+  .vehicle-marker svg {
+    box-sizing: content-box;
+    padding: 6px;
+    border: 3px solid #ffffff;
+    border-radius: 9999px;
+    background: var(--primary);
+    color: var(--primary-fg);
+    transform: rotate(var(--bearing, 0deg));
+    box-shadow: 0 4px 10px rgb(11 53 88 / 0.3);
+  }
+  .leaflet-container {
+    font-family: var(--font-sans);
+    background: var(--surface-2);
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-bg font-sans text-text antialiased;
+  }
+
+  /*
+   * Tailwind v4 tidak lagi memberi `cursor: pointer` pada <button>. Semua elemen yang bisa
+   * diklik (tombol, link, opsi dropdown, select, label input, kontrol peta) memakai pointer;
+   * yang nonaktif memakai `not-allowed`.
+   */
+  button,
+  [role="button"],
+  [role="option"],
+  [role="tab"],
+  [role="menuitem"],
+  a[href],
+  select,
+  summary,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled,
+  [aria-disabled="true"],
+  [data-disabled] {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  .leaflet-container a,
+  .leaflet-control-zoom a {
+    cursor: pointer;
+  }
+}
