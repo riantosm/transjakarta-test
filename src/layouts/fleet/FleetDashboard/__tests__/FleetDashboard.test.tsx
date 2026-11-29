@@ -124,4 +124,21 @@ describe("FleetDashboard", () => {
     await user.click(within(dialog).getByRole("button", { name: "Tutup detail" }));
     expect(useFleetStore.getState().isDetailOpen).toBe(false);
   });
+
+  it("switch Live mematikan dan menyalakan lagi auto-refresh", async () => {
+    server.use(vehiclesHandler({ total: 3 }), routesHandler);
+    const user = userEvent.setup();
+    renderWithProviders(<FleetDashboard />);
+
+    const toggle = screen.getByRole("switch", { name: /perbarui otomatis/ });
+    expect(toggle).toHaveAttribute("aria-checked", "true");
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    expect(useFleetStore.getState().autoRefresh).toBe(false);
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-checked", "true");
+    expect(useFleetStore.getState().autoRefresh).toBe(true);
+  });
 });

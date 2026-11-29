@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { AUTO_REFRESH_STORAGE_KEY } from "@/constants/storage-keys";
 import { initialFleetState, useFleetStore } from "@/store/use-fleet-store";
 
 const store = () => useFleetStore.getState();
@@ -81,5 +82,16 @@ describe("useFleetStore", () => {
       selectedTrips: [{ id: "a", routeId: "Red" }],
       page: 2,
     });
+  });
+
+  it("auto-refresh default aktif dan pilihan disimpan di localStorage", () => {
+    expect(store().autoRefresh).toBe(true);
+
+    store().setAutoRefresh(false);
+    expect(store().autoRefresh).toBe(false);
+    expect(localStorage.getItem(AUTO_REFRESH_STORAGE_KEY)).toBe("off");
+
+    store().setAutoRefresh(true);
+    expect(localStorage.getItem(AUTO_REFRESH_STORAGE_KEY)).toBe("on");
   });
 });

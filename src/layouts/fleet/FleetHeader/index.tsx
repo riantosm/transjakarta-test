@@ -1,5 +1,6 @@
 import { RefreshCw } from "lucide-react";
 import { ThemeToggle } from "@/components/atoms/ThemeToggle";
+import { VEHICLE_REFETCH_INTERVAL } from "@/constants/api";
 import { APP_LOGO_SRC, APP_NAME, APP_TAGLINE } from "@/constants/app";
 import { useNow } from "@/hooks/use-now";
 import { cn } from "@/utils/cn";
@@ -10,9 +11,19 @@ interface FleetHeaderProps {
   lastUpdatedAt: number;
   isRefreshing: boolean;
   onRefresh: () => void;
+  autoRefresh: boolean;
+  onAutoRefreshChange: (enabled: boolean) => void;
 }
 
-export function FleetHeader({ lastUpdatedAt, isRefreshing, onRefresh }: FleetHeaderProps) {
+const REFRESH_SECONDS = VEHICLE_REFETCH_INTERVAL / 1000;
+
+export function FleetHeader({
+  lastUpdatedAt,
+  isRefreshing,
+  onRefresh,
+  autoRefresh,
+  onAutoRefreshChange,
+}: FleetHeaderProps) {
   const now = useNow(5_000);
   const updatedText = lastUpdatedAt
     ? `diperbarui ${formatRelativeTime(new Date(lastUpdatedAt).toISOString(), now)}`
@@ -37,13 +48,37 @@ export function FleetHeader({ lastUpdatedAt, isRefreshing, onRefresh }: FleetHea
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <p
-            className="hidden items-center gap-2 rounded-full bg-header-fg/12 px-3.5 py-2 text-[13px] font-medium sm:flex"
-            aria-live="off"
+          <button
+            type="button"
+            role="switch"
+            aria-checked={autoRefresh}
+            aria-label={`Live: perbarui otomatis tiap ${REFRESH_SECONDS} detik`}
+            title={
+              autoRefresh
+                ? `Diperbarui otomatis tiap ${REFRESH_SECONDS} detik. Klik untuk menjeda.`
+                : "Pembaruan otomatis dijeda. Klik untuk mengaktifkan."
+            }
+            onClick={() => onAutoRefreshChange(!autoRefresh)}
+            className="inline-flex h-10 items-center gap-2.5 rounded-full bg-header-fg/12 pr-3.5 pl-2.5 text-[13px] font-medium transition hover:bg-header-fg/20 focus-visible:ring-3 focus-visible:ring-header-fg/50 focus-visible:outline-none"
           >
-            <span className="size-2 rounded-full bg-success" aria-hidden />
-            Live · {updatedText}
-          </p>
+            <span
+              aria-hidden
+              className={cn(
+                "relative h-5 w-9 shrink-0 rounded-full transition-colors",
+                autoRefresh ? "bg-success" : "bg-header-fg/30",
+              )}
+            >
+              <span
+                className={cn(
+                  "absolute top-0.5 left-0.5 size-4 rounded-full bg-header-fg shadow-sm transition-transform",
+                  autoRefresh && "translate-x-4",
+                )}
+              />
+            </span>
+            <span className={cn(!autoRefresh && "text-header-fg-2")}>
+              Live<span className="hidden sm:inline"> · {updatedText}</span>
+            </span>
+          </button>
           <button
             type="button"
             onClick={onRefresh}

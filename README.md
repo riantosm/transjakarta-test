@@ -53,7 +53,8 @@ diambil dari **MBTA v3 REST API**, lalu ditampilkan sebagai **kartu dengan pagin
 ## 🚀 Coba dalam 2 menit
 
 1. **Lihat armada:** buka aplikasi. Kartu menampilkan label, status, koordinat, dan waktu update terakhir.
-   Posisi diperbarui otomatis tiap 15 detik (lihat indikator **Live** di header).
+   Posisi diperbarui otomatis tiap 15 detik. Switch **Live** di header untuk menjeda/menyalakan lagi
+   (default nyala, pilihan tersimpan di browser).
 2. **Pagination:** ganti **Per halaman** ke `24`, lalu klik nomor halaman / tombol berikutnya. Teks
    "Menampilkan 1–24 dari N data" ikut berubah.
 3. **Filter rute:** buka **Rute** → scroll ke bawah (daftar dimuat bertahap) → cari `red` → centang
@@ -102,7 +103,7 @@ Sesuai spesifikasi soal:
 
 Tambahan:
 
-- 🔄 **Real-time**: auto-refresh 15 detik (berhenti saat tab tidak aktif), indikator "Live · diperbarui x dtk lalu", tombol **Refresh**.
+- 🔄 **Real-time**: auto-refresh 15 detik (berhenti saat tab tidak aktif), switch **Live** untuk on/off (default on, tersimpan di localStorage) dengan teks "diperbarui x dtk lalu", tombol **Refresh**.
 - 🔗 **State di URL**: filter, halaman, ukuran halaman, dan popup bisa di-refresh / dibagikan.
 - 🌗 **Mode gelap** (ikut sistem atau dipilih manual, tanpa kedip saat load).
 - 📱 **Responsif**: grid 1–4 kolom, pagination ringkas di layar kecil.
@@ -208,7 +209,8 @@ Teknik yang dipakai:
 - ✋ **Abort otomatis**: request lama dibatalkan (`AbortSignal`) saat filter berganti cepat, jadi tidak ada race condition.
 - ♻️ **Retry pintar**: 4xx tidak diulang; **429** menunggu sampai `x-ratelimit-reset`; 5xx/jaringan diulang dengan backoff.
 - ⏭️ **Prefetch** halaman berikutnya setelah halaman sekarang selesai dimuat.
-- ⏱️ **Auto-refresh** 15 detik (`refetchInterval`), berhenti saat tab tidak aktif.
+- ⏱️ **Auto-refresh** 15 detik (`refetchInterval`), berhenti saat tab tidak aktif. Bisa dimatikan lewat
+  switch Live (`autoRefresh` di store → `refetchInterval: false`); saat dinyalakan lagi data langsung dimuat ulang.
 
 ---
 

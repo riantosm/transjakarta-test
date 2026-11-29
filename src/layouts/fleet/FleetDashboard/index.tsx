@@ -25,14 +25,23 @@ export function FleetDashboard() {
   const vehiclesQuery = useVehicles(params);
   const totalQuery = useVehiclesTotal(filters);
   const { refresh, isFetching } = useRefreshVehicles();
-  const { setPage, setPageSize, openVehicle, resetFilters } = useFleetStore(
-    useShallow((state) => ({
-      setPage: state.setPage,
-      setPageSize: state.setPageSize,
-      openVehicle: state.openVehicle,
-      resetFilters: state.resetFilters,
-    })),
-  );
+  const { setPage, setPageSize, openVehicle, resetFilters, autoRefresh, setAutoRefresh } =
+    useFleetStore(
+      useShallow((state) => ({
+        setPage: state.setPage,
+        setPageSize: state.setPageSize,
+        openVehicle: state.openVehicle,
+        resetFilters: state.resetFilters,
+        autoRefresh: state.autoRefresh,
+        setAutoRefresh: state.setAutoRefresh,
+      })),
+    );
+
+  const handleAutoRefreshChange = (enabled: boolean) => {
+    setAutoRefresh(enabled);
+    // Saat diaktifkan lagi, langsung ambil data terbaru tanpa menunggu interval berikutnya.
+    if (enabled) void refresh();
+  };
 
   const data = vehiclesQuery.data;
   const totalPages = data?.totalPages ?? 0;
@@ -84,7 +93,11 @@ export function FleetDashboard() {
       <StatusMessage
         tone="empty"
         title="Belum ada kendaraan beroperasi"
-        description="Saat ini tidak ada kendaraan yang mengirim posisi. Data akan diperbarui otomatis."
+        description={
+          autoRefresh
+            ? "Saat ini tidak ada kendaraan yang mengirim posisi. Data akan diperbarui otomatis."
+            : "Saat ini tidak ada kendaraan yang mengirim posisi. Tekan Refresh untuk memeriksa lagi."
+        }
       />
     );
   } else {
@@ -106,6 +119,8 @@ export function FleetDashboard() {
         lastUpdatedAt={vehiclesQuery.dataUpdatedAt}
         isRefreshing={isFetching && !vehiclesQuery.isPending}
         onRefresh={() => void refresh()}
+        autoRefresh={autoRefresh}
+        onAutoRefreshChange={handleAutoRefreshChange}
       />
 
       <main className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 pt-8 pb-14 sm:px-10 sm:pt-10">

@@ -3,6 +3,7 @@ import { keepPreviousData, useIsFetching, useQuery, useQueryClient } from "@tans
 import { STALE_TIME, VEHICLE_REFETCH_INTERVAL } from "@/constants/api";
 import { queryKeys } from "@/constants/query-keys";
 import { vehicleService } from "@/services/vehicle.service";
+import { useFleetStore } from "@/store/use-fleet-store";
 import type {
   Vehicle,
   VehicleDetail,
@@ -11,20 +12,27 @@ import type {
   VehicleListResult,
 } from "@/types/vehicle.types";
 
+/** Interval auto-refresh sesuai toggle di header; `false` = berhenti (refresh manual saja). */
+function useVehicleRefetchInterval(): number | false {
+  const autoRefresh = useFleetStore((state) => state.autoRefresh);
+  return autoRefresh ? VEHICLE_REFETCH_INTERVAL : false;
+}
+
 /**
  * Satu halaman kendaraan.
  * - `keepPreviousData`: saat pindah halaman/filter, kartu lama tetap tampil sampai data baru datang.
  * - Halaman berikutnya di-prefetch supaya klik "Berikutnya" terasa instan.
- * - Auto-refresh tiap 15 detik, berhenti saat tab tidak aktif.
+ * - Auto-refresh tiap 15 detik (bisa dimatikan lewat toggle), berhenti saat tab tidak aktif.
  */
 export function useVehicles(params: VehicleListParams) {
   const queryClient = useQueryClient();
+  const refetchInterval = useVehicleRefetchInterval();
   const query = useQuery({
     queryKey: queryKeys.vehicles.list(params),
     queryFn: ({ signal }) => vehicleService.list(params, signal),
     placeholderData: keepPreviousData,
     staleTime: STALE_TIME.vehicles,
-    refetchInterval: VEHICLE_REFETCH_INTERVAL,
+    refetchInterval,
   });
 
   const totalPages = query.data?.totalPages ?? 0;
@@ -44,14 +52,15 @@ export function useVehicles(params: VehicleListParams) {
   return query;
 }
 
-/** Total kendaraan untuk teks "Menampilkan 1–12 dari N". Hanya refetch saat filter berubah. */
+/** Total kendaraan untuk teks "Menampilkan 1–12 dari N". Ikut auto-refresh karena jumlahnya berubah real-time. */
 export function useVehiclesTotal(filters: VehicleFilters) {
+  const refetchInterval = useVehicleRefetchInterval();
   return useQuery({
     queryKey: queryKeys.vehicles.total(filters),
     queryFn: ({ signal }) => vehicleService.count(filters, signal),
     placeholderData: keepPreviousData,
     staleTime: STALE_TIME.vehicles,
-    refetchInterval: VEHICLE_REFETCH_INTERVAL,
+    refetchInterval,
   });
 }
 
@@ -85,12 +94,13 @@ function findCachedVehicle(
  */
 export function useVehicle(id: string | null) {
   const queryClient = useQueryClient();
+  const refetchInterval = useVehicleRefetchInterval();
   return useQuery<VehicleDetail>({
     queryKey: queryKeys.vehicles.detail(id ?? ""),
     queryFn: ({ signal }) => vehicleService.detail(id as string, signal),
     enabled: id !== null,
     staleTime: STALE_TIME.vehicles,
-    refetchInterval: VEHICLE_REFETCH_INTERVAL,
+    refetchInterval,
     placeholderData: (): VehicleDetail | undefined => {
       if (!id) return undefined;
       const vehicle = findCachedVehicle(queryClient, id);

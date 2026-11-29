@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { DEFAULT_PAGE_SIZE } from "@/constants/api";
+import { AUTO_REFRESH_STORAGE_KEY } from "@/constants/storage-keys";
 import { parseFleetSearchParams } from "@/utils/fleet-url";
 import { normalizeIds } from "@/utils/vehicle-filters";
 
@@ -18,6 +19,8 @@ export interface FleetState {
   /** Kendaraan terakhir yang dibuka; tetap tersimpan saat popup menutup supaya animasi keluar tidak kosong. */
   openVehicleId: string | null;
   isDetailOpen: boolean;
+  /** Data kendaraan diperbarui otomatis tiap `VEHICLE_REFETCH_INTERVAL`. Disimpan di localStorage. */
+  autoRefresh: boolean;
 }
 
 interface FleetActions {
@@ -30,6 +33,7 @@ interface FleetActions {
   setPageSize: (pageSize: number) => void;
   openVehicle: (vehicleId: string) => void;
   closeVehicle: () => void;
+  setAutoRefresh: (enabled: boolean) => void;
   /** Isi state dari URL saat halaman dibuka. */
   hydrate: (state: Partial<FleetState>) => void;
 }
@@ -43,7 +47,25 @@ export const initialFleetState: FleetState = {
   pageSize: DEFAULT_PAGE_SIZE,
   openVehicleId: null,
   isDetailOpen: false,
+  autoRefresh: true,
 };
+
+/** Default on: hanya "off" yang tersimpan eksplisit yang mematikan auto-refresh. */
+function readAutoRefresh(): boolean {
+  try {
+    return localStorage.getItem(AUTO_REFRESH_STORAGE_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+function writeAutoRefresh(enabled: boolean) {
+  try {
+    localStorage.setItem(AUTO_REFRESH_STORAGE_KEY, enabled ? "on" : "off");
+  } catch {
+    // Storage diblokir (private mode): pilihan tetap berlaku untuk sesi ini.
+  }
+}
 
 function uniqueTrips(trips: SelectedTrip[]): SelectedTrip[] {
   return [...new Map(trips.map((trip) => [trip.id, trip])).values()].sort((a, b) =>
@@ -67,11 +89,14 @@ function mergeState(state: FleetState, partial: Partial<FleetState>): FleetState
 /** State awal diambil dari URL (kalau ada) supaya request pertama langsung memakai filter yang benar. */
 function getInitialState(): FleetState {
   if (typeof window === "undefined") return initialFleetState;
-  return mergeState(initialFleetState, parseFleetSearchParams(window.location.search));
+  return mergeState(
+    { ...initialFleetState, autoRefresh: readAutoRefresh() },
+    parseFleetSearchParams(window.location.search),
+  );
 }
 
 /**
- * State UI dashboard (filter, pagination, popup). Data API tidak disimpan di sini, melainkan
+ * State UI dashboard (filter, pagination, popup, auto-refresh). Data API tidak disimpan di sini, melainkan
  * di cache TanStack Query. Komponen membaca per field lewat selector
  * (`useFleetStore((s) => s.page)`) supaya hanya re-render saat field itu berubah.
  */
@@ -116,6 +141,11 @@ export const useFleetStore = create<FleetStore>()((set) => ({
   openVehicle: (vehicleId) => set({ openVehicleId: vehicleId, isDetailOpen: true }),
 
   closeVehicle: () => set({ isDetailOpen: false }),
+
+  setAutoRefresh: (enabled) => {
+    writeAutoRefresh(enabled);
+    set({ autoRefresh: enabled });
+  },
 
   hydrate: (partial) => set((state) => mergeState(state, partial)),
 }));
