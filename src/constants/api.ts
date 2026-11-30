@@ -2,6 +2,9 @@ export const MBTA_API_BASE_URL = (
   import.meta.env.VITE_MBTA_API_BASE_URL || "https://api-v3.mbta.com"
 ).replace(/\/+$/, "");
 
+/** Dokumentasi API MBTA (Swagger), ditautkan dari footer. */
+export const MBTA_DOCS_URL = "https://api-v3.mbta.com/docs/swagger/index.html";
+
 /** Kosong = tanpa key (limit 20 request/menit). Lihat README untuk cara mendapatkan key. */
 export const MBTA_API_KEY = import.meta.env.VITE_MBTA_API_KEY ?? "";
 

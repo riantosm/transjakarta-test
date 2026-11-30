@@ -16,6 +16,7 @@ import { useFleetStore } from "@/store/use-fleet-store";
 import { cn } from "@/utils/cn";
 import { getPageRange } from "@/utils/pagination";
 import { FilterBar } from "@/layouts/fleet/FilterBar";
+import { FleetFooter } from "@/layouts/fleet/FleetFooter";
 import { FleetHeader } from "@/layouts/fleet/FleetHeader";
 import { VehicleDetailDialog } from "@/layouts/fleet/VehicleDetailDialog";
 import { VehicleGrid, VehicleGridSkeleton } from "@/layouts/fleet/VehicleGrid";
@@ -128,7 +129,7 @@ export function FleetDashboard() {
   const { start, end } = getPageRange(params.page, params.pageSize, total ?? 0);
 
   return (
-    <div className="min-h-dvh">
+    <div className="flex min-h-dvh flex-col">
       <FleetHeader
         lastUpdatedAt={vehiclesQuery.dataUpdatedAt}
         isRefreshing={isFetching && !vehiclesQuery.isPending}
@@ -138,7 +139,7 @@ export function FleetDashboard() {
         isOffline={!isOnline}
       />
 
-      <main className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 pt-8 pb-14 sm:px-10 sm:pt-10">
+      <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-6 px-4 pt-8 pb-14 sm:px-10 sm:pt-10">
         <section>
           <h1 className="text-[28px] leading-tight font-bold sm:text-[38px]">Armada kendaraan</h1>
           <p className="mt-2 text-base leading-relaxed text-text-2">
@@ -226,6 +227,8 @@ export function FleetDashboard() {
           />
         )}
       </main>
+
+      <FleetFooter />
 
       <VehicleDetailDialog />
     </div>
