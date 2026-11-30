@@ -10,9 +10,9 @@
   🚌 posisi kendaraan · 🛑 status di halte · 🗺️ peta lokasi · 🔎 filter rute &amp; trip
 </p>
 
-<!-- Ganti link video di bawah setelah video demo di-upload. -->
 <p align="center">
   <a href="https://transjakarta-test.netlify.app"><img alt="Demo live" src="https://img.shields.io/badge/demo-transjakarta--test.netlify.app-164EA1?style=flat-square&logo=netlify&logoColor=white"></a>
+  <a href="https://drive.google.com/file/d/154xGsTF0rQcVKthyTRUwYjSy8jCvqpln/view?usp=sharing"><img alt="Video demo" src="https://img.shields.io/badge/video-demo-EA4335?style=flat-square&logo=googledrive&logoColor=white"></a>
   <a href="https://api-v3.mbta.com/docs/swagger/index.html"><img alt="Data" src="https://img.shields.io/badge/data-MBTA%20v3%20API-DA291C?style=flat-square&logo=swagger&logoColor=white"></a>
 </p>
 
@@ -36,7 +36,7 @@ diambil dari **MBTA v3 REST API**, lalu ditampilkan sebagai **kartu dengan pagin
 | -------------- | ----------------------------------------------------------------------------------------------------- |
 | 🌐 Aplikasi    | https://transjakarta-test.netlify.app                                                                 |
 | 📦 Repository  | https://github.com/riantosm/transjakarta-test                                                         |
-| 🎬 Video demo  | _(link video)_                                                                                        |
+| 🎬 Video demo  | https://drive.google.com/file/d/154xGsTF0rQcVKthyTRUwYjSy8jCvqpln/view?usp=sharing                    |
 | 🔌 Sumber data | https://api-v3.mbta.com (Swagger: [`/docs/swagger`](https://api-v3.mbta.com/docs/swagger/index.html)) |
 
 > [!NOTE]
